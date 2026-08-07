@@ -964,18 +964,48 @@
             fillTimeOptions();
 
             if (phoneInput) {
-                phoneInput.addEventListener("input", function (event) {
-                    const digits = event.target.value.replace(/\D/g, "").replace(/^8/, "7");
-                    const match = digits.match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
-                    if (!match) return;
-                    const parts = [];
-                    if (match[2]) parts.push("+7 (" + match[2]);
-                    if (match[3]) parts.push(") " + match[3]);
-                    if (match[4]) parts.push("-" + match[4]);
-                    if (match[5]) parts.push("-" + match[5]);
-                    event.target.value = parts.join("");
-                });
-            }
+    phoneInput.addEventListener("input", function () {
+        let digits = this.value.replace(/\D/g, "");
+
+        // 8XXXXXXXXXX -> 7XXXXXXXXXX
+        if (digits.startsWith("8")) {
+            digits = "7" + digits.slice(1);
+        }
+
+        // Если начали сразу с 9...
+        if (!digits.startsWith("7")) {
+            digits = "7" + digits;
+        }
+
+        digits = digits.slice(0, 11);
+
+        const number = digits.slice(1);
+
+        let result = "+7";
+
+        if (number.length > 0) {
+            result += " (" + number.slice(0, 3);
+        }
+
+        if (number.length >= 3) {
+            result += ") ";
+        }
+
+        if (number.length > 3) {
+            result += number.slice(3, 6);
+        }
+
+        if (number.length > 6) {
+            result += "-" + number.slice(6, 8);
+        }
+
+        if (number.length > 8) {
+            result += "-" + number.slice(8, 10);
+        }
+
+        this.value = result;
+    });
+}
 
             if (nameInput && params.get("name")) {
                 nameInput.value = params.get("name");
